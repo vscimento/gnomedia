@@ -18,4 +18,4 @@ rm -f "$BINDIR/music-keys-tray" "$BINDIR/music-keys-toggle" \
 mkdir -p "$BINDIR" "$APPDIR"
 install -m 755 gnomedia "$BINDIR/gnomedia"
 sed "s|@BINDIR@|$BINDIR|" gnomedia.desktop > "$APPDIR/gnomedia.desktop"
-echo "Installed. Open \"gnomedia\" from the app menu."
+echo "gnomedia installed."

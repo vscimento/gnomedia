@@ -1,7 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=gnomedia
-Comment=PgUp = next track, PgDown = previous track
 Exec=@BINDIR@/gnomedia
 Icon=audio-x-generic
 Terminal=false
