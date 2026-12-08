@@ -24,7 +24,6 @@ gh repo clone vscimento/gnomedia && cd gnomedia
 
 Then:
 
-
 ```bash
 ./install.sh
 ```
