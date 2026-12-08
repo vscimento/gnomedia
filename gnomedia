@@ -12,6 +12,8 @@ BASE = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
 KEYS = {
     BASE + "gnomedia-next/": ("gnomedia: next",     "playerctl next",     "Page_Up"),
     BASE + "gnomedia-prev/": ("gnomedia: previous", "playerctl previous", "Page_Down"),
+    # BASE + "gnomedia-play/": ("gnomedia: play/pause", "playerctl play-pause", "<Control>space"),
+    # other playerctl commands: play, pause, stop, volume 0.05+, volume 0.05-, position 10+
 }
 # -----------------------------------------------------------------
 LEGACY = (BASE + "music-next/", BASE + "music-prev/")  # paths used by older versions
