@@ -1,6 +1,6 @@
-# Music Keys
+# gnomedia
 
-A small GNOME top-bar app that turns **Page Up** into *next track* and **Page Down** into *previous track*, only while you want it to. It's like an AutoHotkey remap, but for GNOME on Linux, and it works on Wayland.
+**Music Keys** is a small GNOME top-bar app that turns **Page Up** into *next track* and **Page Down** into *previous track*, only while you want it to. It's like an AutoHotkey remap, but for GNOME on Linux, and it works on Wayland.
 
 - Open **Music Keys (PgUp/PgDown)** from the app menu, and an icon appears in the top bar.
 - Use the icon menu to pause (untick **Active**) or **Turn off and quit**.
@@ -17,6 +17,13 @@ sudo apt install playerctl gir1.2-ayatanaappindicator3-0.1 gnome-shell-extension
 ```
 
 ## Install
+
+```bash
+gh repo clone vscimento/gnomedia && cd gnomedia
+```
+
+Then:
+
 
 ```bash
 ./install.sh
