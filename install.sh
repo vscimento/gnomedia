@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Music Keys for the current user (no root needed, except for dependencies).
+# Installs Gnomedia for the current user (no root needed, except for dependencies).
 set -euo pipefail
 cd "$(dirname "$0")"
 BINDIR="$HOME/.local/bin"
@@ -10,8 +10,12 @@ if ! command -v playerctl >/dev/null; then
   echo "  sudo apt install playerctl gir1.2-ayatanaappindicator3-0.1 gnome-shell-extension-appindicator"
 fi
 
-rm -f "$APPDIR/music-keys-toggle.desktop"  # old launcher name
+# Remove files from older versions (when it was called Music Keys)
+pkill -f "python3 .*music-keys-tray" || true
+rm -f "$BINDIR/music-keys-tray" "$BINDIR/music-keys-toggle" \
+      "$APPDIR/music-keys.desktop" "$APPDIR/music-keys-toggle.desktop"
+
 mkdir -p "$BINDIR" "$APPDIR"
-install -m 755 music-keys-tray "$BINDIR/music-keys-tray"
-sed "s|@BINDIR@|$BINDIR|" music-keys.desktop > "$APPDIR/music-keys.desktop"
-echo "Installed. Open \"Music Keys (PgUp/PgDown)\" from the app menu."
+install -m 755 gnomedia "$BINDIR/gnomedia"
+sed "s|@BINDIR@|$BINDIR|" gnomedia.desktop > "$APPDIR/gnomedia.desktop"
+echo "Installed. Open \"Gnomedia (PgUp/PgDown)\" from the app menu."

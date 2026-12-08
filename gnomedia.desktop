@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=Music Keys (PgUp/PgDown)
+Name=Gnomedia (PgUp/PgDown)
 Comment=Top bar icon: PgUp = next track, PgDown = previous track
-Exec=@BINDIR@/music-keys-tray
+Exec=@BINDIR@/gnomedia
 Icon=multimedia-player
 Terminal=false
 Categories=AudioVideo;Utility;

@@ -1,8 +1,8 @@
 # gnomedia
 
-**Music Keys** is a small GNOME top-bar app that turns **Page Up** into *next track* and **Page Down** into *previous track*, only while you want it to. It's like an AutoHotkey remap, but for GNOME on Linux, and it works on Wayland.
+**Gnomedia** is a small GNOME top-bar app that turns **Page Up** into *next track* and **Page Down** into *previous track*, only while you want it to. It's like an AutoHotkey remap, but for GNOME on Linux, and it works on Wayland.
 
-- Open **Music Keys (PgUp/PgDown)** from the app menu, and an icon appears in the top bar.
+- Open **Gnomedia (PgUp/PgDown)** from the app menu, and an icon appears in the top bar.
 - Use the icon menu to pause (untick **Active**) or **Turn off and quit**.
 - While it's off, PgUp/PgDown work normally.
 

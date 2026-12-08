@@ -9,9 +9,10 @@ from gi.repository import Gtk, Gio, GLib, AyatanaAppIndicator3 as AI
 SCHEMA = "org.gnome.settings-daemon.plugins.media-keys"
 BASE = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
 KEYS = {
-    BASE + "music-next/": ("Music: next",  "playerctl next",     "Page_Up"),
-    BASE + "music-prev/": ("Music: previous", "playerctl previous", "Page_Down"),
+    BASE + "gnomedia-next/": ("Music: next",  "playerctl next",     "Page_Up"),
+    BASE + "gnomedia-prev/": ("Music: previous", "playerctl previous", "Page_Down"),
 }
+LEGACY = (BASE + "music-next/", BASE + "music-prev/")  # paths used by older versions
 ICON_ON, ICON_OFF = "media-skip-forward-symbolic", "media-playback-stop-symbolic"
 
 settings = Gio.Settings.new(SCHEMA)
@@ -21,8 +22,8 @@ def notify(body, icon):
         Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
             "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
             "org.freedesktop.Notifications", "Notify",
-            GLib.Variant("(susssasa{sv}i)", ("Music Keys", 0, icon,
-                         "Music Keys", body, [], {}, 2500)),
+            GLib.Variant("(susssasa{sv}i)", ("Gnomedia", 0, icon,
+                         "Gnomedia", body, [], {}, 2500)),
             None, Gio.DBusCallFlags.NONE, -1, None)
     except Exception:
         pass
@@ -31,7 +32,7 @@ def is_on():
     return any(p in KEYS for p in settings.get_strv("custom-keybindings"))
 
 def set_on(on):
-    lst = [p for p in settings.get_strv("custom-keybindings") if p not in KEYS]
+    lst = [p for p in settings.get_strv("custom-keybindings") if p not in KEYS and p not in LEGACY]
     if on:
         for path, (name, cmd, binding) in KEYS.items():
             s = Gio.Settings.new_with_path(SCHEMA + ".custom-keybinding", path)
@@ -42,7 +43,7 @@ def set_on(on):
 
 class Tray:
     def __init__(self):
-        self.ind = AI.Indicator.new("music-keys", ICON_ON, AI.IndicatorCategory.APPLICATION_STATUS)
+        self.ind = AI.Indicator.new("gnomedia", ICON_ON, AI.IndicatorCategory.APPLICATION_STATUS)
         self.ind.set_status(AI.IndicatorStatus.ACTIVE)
         menu = Gtk.Menu()
         self.toggle = Gtk.CheckMenuItem(label="Active (PgUp ▶▶ / PgDown ◀◀)")
@@ -70,7 +71,7 @@ class Tray:
         Gtk.main_quit()
 
 def main():
-    lock = open(os.path.join(GLib.get_user_runtime_dir(), "music-keys.lock"), "w")
+    lock = open(os.path.join(GLib.get_user_runtime_dir(), "gnomedia.lock"), "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
