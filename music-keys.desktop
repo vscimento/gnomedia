@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Music Keys (PgUp/PgDown)
+Comment=Top bar icon: PgUp = next track, PgDown = previous track
+Exec=@BINDIR@/music-keys-tray
+Icon=multimedia-player
+Terminal=false
+Categories=AudioVideo;Utility;

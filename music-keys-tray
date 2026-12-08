@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Top bar icon: PgUp = next track, PgDown = previous track (GNOME)."""
+import fcntl, os, signal, sys
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("AyatanaAppIndicator3", "0.1")
+from gi.repository import Gtk, Gio, GLib, AyatanaAppIndicator3 as AI
+
+SCHEMA = "org.gnome.settings-daemon.plugins.media-keys"
+BASE = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
+KEYS = {
+    BASE + "music-next/": ("Music: next",  "playerctl next",     "Page_Up"),
+    BASE + "music-prev/": ("Music: previous", "playerctl previous", "Page_Down"),
+}
+ICON_ON, ICON_OFF = "media-skip-forward-symbolic", "media-playback-stop-symbolic"
+
+settings = Gio.Settings.new(SCHEMA)
+
+def notify(body, icon):
+    try:
+        Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
+            "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+            "org.freedesktop.Notifications", "Notify",
+            GLib.Variant("(susssasa{sv}i)", ("Music Keys", 0, icon,
+                         "Music Keys", body, [], {}, 2500)),
+            None, Gio.DBusCallFlags.NONE, -1, None)
+    except Exception:
+        pass
+
+def is_on():
+    return any(p in KEYS for p in settings.get_strv("custom-keybindings"))
+
+def set_on(on):
+    lst = [p for p in settings.get_strv("custom-keybindings") if p not in KEYS]
+    if on:
+        for path, (name, cmd, binding) in KEYS.items():
+            s = Gio.Settings.new_with_path(SCHEMA + ".custom-keybinding", path)
+            s.set_string("name", name); s.set_string("command", cmd); s.set_string("binding", binding)
+        lst += list(KEYS)
+    settings.set_strv("custom-keybindings", lst)
+    Gio.Settings.sync()
+
+class Tray:
+    def __init__(self):
+        self.ind = AI.Indicator.new("music-keys", ICON_ON, AI.IndicatorCategory.APPLICATION_STATUS)
+        self.ind.set_status(AI.IndicatorStatus.ACTIVE)
+        menu = Gtk.Menu()
+        self.toggle = Gtk.CheckMenuItem(label="Active (PgUp ▶▶ / PgDown ◀◀)")
+        self.toggle.connect("toggled", self.on_toggle)
+        menu.append(self.toggle)
+        menu.append(Gtk.SeparatorMenuItem())
+        quit_item = Gtk.MenuItem(label="Turn off and quit")
+        quit_item.connect("activate", lambda *_: self.quit())
+        menu.append(quit_item)
+        menu.show_all()
+        self.ind.set_menu(menu)
+        self.toggle.set_active(True)          # turn on at startup
+
+    def on_toggle(self, item):
+        on = item.get_active()
+        set_on(on)
+        self.ind.set_icon_full(ICON_ON if on else ICON_OFF, "on" if on else "off")
+        notify("On — PgUp: next, PgDown: previous" if on
+               else "Paused — PgUp/PgDown back to normal",
+               "media-playback-start" if on else "media-playback-pause")
+
+    def quit(self):
+        set_on(False)
+        notify("Turned off", "media-playback-stop")
+        Gtk.main_quit()
+
+def main():
+    lock = open(os.path.join(GLib.get_user_runtime_dir(), "music-keys.lock"), "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        notify("Already running — use the icon in the top bar", "dialog-information")
+        sys.exit(0)
+    set_on(False)  # clean up leftovers from a previous session
+    tray = Tray()
+    for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, lambda *_: (tray.quit(), False)[1])
+    Gtk.main()
+
+if __name__ == "__main__":
+    main()
