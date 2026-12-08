@@ -9,5 +9,5 @@ old = ("/gnomedia-next/", "/gnomedia-prev/", "/music-next/", "/music-prev/")
 s.set_strv("custom-keybindings", [p for p in s.get_strv("custom-keybindings") if not any(o in p for o in old)])
 Gio.Settings.sync()
 PY
-rm -f "$HOME/.local/bin/gnomedia" "$HOME/.local/share/applications/gnomedia.desktop"
+rm -f "$HOME/.local/bin/gnomedia" "$HOME/.local/share/applications/gnomedia.desktop" "$HOME/.local/share/applications/io.github.vscimento.gnomedia.desktop"
 echo "Uninstalled."
