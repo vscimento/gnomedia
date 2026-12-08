@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Gnomedia for the current user (no root needed, except for dependencies).
+# Installs gnomedia for the current user (no root needed, except for dependencies).
 set -euo pipefail
 cd "$(dirname "$0")"
 BINDIR="$HOME/.local/bin"
@@ -18,4 +18,4 @@ rm -f "$BINDIR/music-keys-tray" "$BINDIR/music-keys-toggle" \
 mkdir -p "$BINDIR" "$APPDIR"
 install -m 755 gnomedia "$BINDIR/gnomedia"
 sed "s|@BINDIR@|$BINDIR|" gnomedia.desktop > "$APPDIR/gnomedia.desktop"
-echo "Installed. Open \"Gnomedia (PgUp/PgDown)\" from the app menu."
+echo "Installed. Open \"gnomedia\" from the app menu."

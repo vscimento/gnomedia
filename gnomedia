@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Top bar icon: PgUp = next track, PgDown = previous track (GNOME)."""
+"""gnomedia: top bar icon that maps PgUp = next track, PgDown = previous track (GNOME)."""
 import fcntl, os, signal, sys
 import gi
 gi.require_version("Gtk", "3.0")
@@ -8,28 +8,16 @@ from gi.repository import Gtk, Gio, GLib, AyatanaAppIndicator3 as AI
 
 SCHEMA = "org.gnome.settings-daemon.plugins.media-keys"
 BASE = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
+# ---- change your keys here (see README: "Changing the keys") ----
 KEYS = {
-    BASE + "gnomedia-next/": ("Music: next",  "playerctl next",     "Page_Up"),
-    BASE + "gnomedia-prev/": ("Music: previous", "playerctl previous", "Page_Down"),
+    BASE + "gnomedia-next/": ("gnomedia: next",     "playerctl next",     "Page_Up"),
+    BASE + "gnomedia-prev/": ("gnomedia: previous", "playerctl previous", "Page_Down"),
 }
+# -----------------------------------------------------------------
 LEGACY = (BASE + "music-next/", BASE + "music-prev/")  # paths used by older versions
-ICON_ON, ICON_OFF = "media-skip-forward-symbolic", "media-playback-stop-symbolic"
+ICON_ON, ICON_OFF = "audio-x-generic-symbolic", "media-playback-pause-symbolic"
 
 settings = Gio.Settings.new(SCHEMA)
-
-def notify(body, icon):
-    try:
-        Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
-            "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
-            "org.freedesktop.Notifications", "Notify",
-            GLib.Variant("(susssasa{sv}i)", ("Gnomedia", 0, icon,
-                         "Gnomedia", body, [], {}, 2500)),
-            None, Gio.DBusCallFlags.NONE, -1, None)
-    except Exception:
-        pass
-
-def is_on():
-    return any(p in KEYS for p in settings.get_strv("custom-keybindings"))
 
 def set_on(on):
     lst = [p for p in settings.get_strv("custom-keybindings") if p not in KEYS and p not in LEGACY]
@@ -43,31 +31,40 @@ def set_on(on):
 
 class Tray:
     def __init__(self):
+        self.on = False
         self.ind = AI.Indicator.new("gnomedia", ICON_ON, AI.IndicatorCategory.APPLICATION_STATUS)
+        self.ind.set_title("gnomedia")
         self.ind.set_status(AI.IndicatorStatus.ACTIVE)
         menu = Gtk.Menu()
-        self.toggle = Gtk.CheckMenuItem(label="Active (PgUp ▶▶ / PgDown ◀◀)")
-        self.toggle.connect("toggled", self.on_toggle)
-        menu.append(self.toggle)
+        self.toggle = self.item(menu, "", "", self.on_toggle)
         menu.append(Gtk.SeparatorMenuItem())
-        quit_item = Gtk.MenuItem(label="Turn off and quit")
-        quit_item.connect("activate", lambda *_: self.quit())
-        menu.append(quit_item)
+        self.item(menu, "quit", "system-shutdown-symbolic", lambda *_: self.quit())
         menu.show_all()
         self.ind.set_menu(menu)
-        self.toggle.set_active(True)          # turn on at startup
+        self.set_state(True)                  # turn on at startup
 
-    def on_toggle(self, item):
-        on = item.get_active()
+    @staticmethod
+    def item(menu, label, icon, callback):
+        it = Gtk.ImageMenuItem(label=label)
+        it.set_always_show_image(True)
+        it.set_image(Gtk.Image.new_from_icon_name(icon, Gtk.IconSize.MENU))
+        it.connect("activate", callback)
+        menu.append(it)
+        return it
+
+    def set_state(self, on):
+        self.on = on
         set_on(on)
-        self.ind.set_icon_full(ICON_ON if on else ICON_OFF, "on" if on else "off")
-        notify("On — PgUp: next, PgDown: previous" if on
-               else "Paused — PgUp/PgDown back to normal",
-               "media-playback-start" if on else "media-playback-pause")
+        self.ind.set_icon_full(ICON_ON if on else ICON_OFF, "on" if on else "paused")
+        self.toggle.set_label("pause" if on else "resume")
+        self.toggle.get_image().set_from_icon_name(
+            "media-playback-pause-symbolic" if on else "media-playback-start-symbolic", Gtk.IconSize.MENU)
+
+    def on_toggle(self, *_):
+        self.set_state(not self.on)
 
     def quit(self):
         set_on(False)
-        notify("Turned off", "media-playback-stop")
         Gtk.main_quit()
 
 def main():
@@ -75,8 +72,7 @@ def main():
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        notify("Already running — use the icon in the top bar", "dialog-information")
-        sys.exit(0)
+        sys.exit(0)  # already running
     set_on(False)  # clean up leftovers from a previous session
     tray = Tray()
     for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):

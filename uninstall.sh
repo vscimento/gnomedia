@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes Gnomedia and turns the keybindings off.
+# Removes gnomedia and turns the keybindings off.
 set -euo pipefail
 pkill -f "python3 .*/gnomedia$" || true
 python3 - <<'PY'
